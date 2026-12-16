@@ -1,3 +1,4 @@
+import os
 import json
 import re
 import subprocess
@@ -5,7 +6,11 @@ import subprocess
 from flask import Flask, jsonify
 
 
+from api_v1 import api
+
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
+app.register_blueprint(api)
 
 
 @app.get("/health")
@@ -17,6 +22,8 @@ def health():
 
 @app.post("/run")
 def run_downloader():
+    if os.getenv("ENABLE_JOBS") == "1" or os.getenv("PRIVATE_API") == "1":
+        return jsonify(error="legacy_disabled"), 403
     try:
         process = subprocess.run(
             ["python", "/app/main.py"],

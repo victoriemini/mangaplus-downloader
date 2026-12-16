@@ -262,3 +262,32 @@ This project is provided as-is for personal use.
 
 - [mloader](https://github.com/hurlenko/mloader) - The manga downloader tool that powers this script
 - [MangaPlus](https://mangaplus.shueisha.co.jp/) - Official manga platform by Shueisha%   
+## Private HTTP API v1 (opt-in)
+
+Use a separate instance with PRIVATE_API=1 and ENABLE_JOBS=0 for read-only
+validation. Mount a random ASCII bearer secret (at least 32 bytes) read-only
+at /run/secrets/downloader. Do not expose the port publicly. Use an internal
+network and a credential in the client. GET /health remains unauthenticated.
+PRIVATE_API=1 or ENABLE_JOBS=1 disables the original POST /run. Without either
+flag the original route retains its old behaviour for legacy clients.
+
+Send Authorization: Bearer <secret> to every /v1 route.
+
+* GET /v1/catalog?language=pt-BR (or en) returns language and ids.
+* GET /v1/title/42 returns id, name, author and language (null for unknown).
+* GET /v1/title/42/chapters lists the metadata returned by the source.
+* GET /v1/title/42/cover returns JPEG.
+* POST /v1/run accepts {"job":"batch-42","items":[{"id":"42","name":"Example"}]}.
+  Enable only on the sole writer with ENABLE_JOBS=1 and a persistent writable
+  /state directory. Never share it with a second service writing to the same
+  library. Use a single process. The batch does not modify the legacy list.
+* GET /v1/status/batch-42 returns state and the original downloader summary.
+  Poll after HTTP 202. Retrying the same request returns HTTP 200 and does
+  not run it again. Reusing a job ID for different items returns 409.
+  Both done and failed may include new files. Handle partial results.
+  After a restart a stale running or uncertain job blocks new work. Inspect
+  the manifests, files and logs before manual reconciliation. Do not clear
+  the database to retry. Back up jobs.sqlite with the manifests.
+
+Test offline with python -B -m unittest. The tests use simulated source and
+download responses, with no library mounts or external requests.

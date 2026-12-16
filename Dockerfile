@@ -6,7 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
-COPY api.py .
+COPY api.py api_v1.py .
 
 RUN mkdir -p /downloads /manga /config /logs
 
