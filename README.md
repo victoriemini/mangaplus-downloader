@@ -261,7 +261,7 @@ This project is provided as-is for personal use.
 ## Acknowledgments
 
 - [mloader](https://github.com/hurlenko/mloader) - The manga downloader tool that powers this script
-- [MangaPlus](https://mangaplus.shueisha.co.jp/) - Official manga platform by Shueisha%   
+- [MangaPlus](https://mangaplus.shueisha.co.jp/) - Official manga platform by Shueisha%
 ## Private HTTP API v1 (opt-in)
 
 Use a separate instance with PRIVATE_API=1 and ENABLE_JOBS=0 for read-only
